@@ -1,5 +1,5 @@
 ---
-title: Independent seven-user workshop deployments
+title: Independent workshop deployments for up to seven users
 description: Deploy the Azure workshop before Oracle onboarding, then add Oracle networking and DNS.
 ---
 
@@ -21,13 +21,56 @@ description: Deploy the Azure workshop before Oracle onboarding, then add Oracle
 | Central private DNS zone | `basedb.workshop.internal` |
 
 Azure infrastructure uses Bicep and ARM deployment history, not Terraform state.
-Each deployment has a small parameter file. There is no configurable participant
-count or runtime inventory discovery. Bicep loops expand only the seven literal
-participants.
+Each deployment has a small parameter file. Participant preparation selects the
+first `participantCount` entries from the fixed seven-account roster.
+There is no runtime inventory discovery.
 
 New Entra object IDs, the firewall address and the actual replicated DNS zone must be
 copied from their successful creation outputs. Empty placeholders are not valid
 deployment inputs. Keep passwords and private SSH keys out of parameter files.
+
+## Prepare a selected participant count
+
+Use **Prepare workshop** in [bootstrap.yml](../../.github/workflows/bootstrap.yml)
+with `participant_count=1` through `7`, default `1`. This sequences stages
+3a, 3b and 05 with the same validated count. The first slot is `ora01` /
+`mhuser1`; seven prepares all permanent slots. The independent HorizonDB
+repository exposes the same workflow filename, input and configuration shape:
+
+```json
+{
+  "participantCount": 1
+}
+```
+
+[workshop.json](../environments/workshop.json) supplies local script, quota-check
+and Bicep defaults; the explicit workflow input overrides that default.
+The [count resolver](../scripts/Get-WorkshopParticipantCount.ps1) is an
+independent, identical copy in each repository.
+
+Required beforehand: existing hub/firewall/resolver/Bastion, connected Oracle
+network and anchors, published client image, configured OIDC identity and
+`WORKSHOP_HUB_DEPLOYMENT_ID`. This entry point does not recreate shared foundations.
+The VM quota preflight checks available capacity for the requested count;
+allocated existing VMs still consume quota and can make a redeployment fail
+this conservative check.
+
+After reviewing and publishing the changes, run from any authenticated checkout:
+
+```bash
+gh workflow run bootstrap.yml --repo cpinotossi/oraclemh --ref main -f participant_count=1
+```
+
+Preparation performs incremental infrastructure deployments only. It never
+creates, deletes or resets permanent Entra accounts, and a smaller count does
+not remove or deallocate existing participant resources. Existing permissions
+and resources for other slots remain unchanged.
+Stage 3b explicitly starts the selected VMs and verifies their running state,
+including previously deallocated VMs. These VMs incur compute costs while running.
+
+BaseDB creation and all participant challenges remain manual. Do not use
+`odaa-test-workshop.yml` as a preparation substitute: it creates test databases
+and runs exercises. Identity/password/MFA administration remains separate.
 
 ## GitHub OIDC bootstrap
 
@@ -125,14 +168,14 @@ Azure runner infrastructure, storage accounts or state files.
 | 3a | [03-users.bicep](03-users.bicep) | Workshop subscription | Workshop group ID, seven object IDs, hub and gallery |
 | 3b | [03-user-vms.bicep](03-user-vms.bicep) | Workshop subscription | Seven connected spokes, published image and VM capacity |
 
-Step 3a creates seven resource groups, VNets, NSGs, routes, bidirectional
+Step 3a creates the selected number of resource groups, VNets, NSGs, routes, bidirectional
 hub peerings, participant Contributor assignments, organizer VM Administrator
 Login assignments and group Reader access to the hub and image gallery. It creates no VMs and
 can complete even when the image build or VM capacity is blocked.
 
 `organizerObjectId` in [03-users.bicepparam](03-users.bicepparam) identifies
 `admin@cptdemo.org`. Stage 3a grants that user Virtual Machine Administrator Login
-on each of the seven `rg-vm-mhuserN` groups, enabling Entra SSH and sudo on their
+on each selected `rg-vm-mhuserN` group, enabling Entra SSH and sudo on its
 VMs through the shared Bastion. Participant VM User Login remains scoped to the
 participant's own VM. No organizer group membership or new subscription-wide
 role is added.
@@ -153,10 +196,10 @@ To apply only these role assignments on an existing lab, use
 with its matching `userObjectId` and the configured `organizerObjectId`.
 Preview first and deploy in incremental mode. This avoids redeploying VMs or networks.
 
-Step 3b creates exactly seven private `Standard_D2as_v7` VMs in zone 2 from image version
+Step 3b creates one private `Standard_D2as_v7` VM per selected slot in zone 2 from image version
 `1.1.0`, Entra SSH login extensions, VM User Login assignments and central
 `vm-mhuserN` DNS records. No VM gets a public IP, individual Bastion or NAT
-gateway. Verify the image version exists and all seven hub peerings are
+gateway. Verify the image version exists and all selected hub peerings are
 `Connected` before starting it.
 
 The VMs explicitly use an NVMe storage controller. The gallery definition

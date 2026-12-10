@@ -69,6 +69,21 @@ class VmPrerequisitesTests(unittest.TestCase):
         self.usage[1]["limit"] = "4"
         verify_capacity([self.sku], self.usage, "build")
 
+    def test_selected_participant_count_controls_quota_requirement(self):
+        for item in self.usage:
+            item["limit"] = "2"
+        verify_capacity([self.sku], self.usage, "users", participant_count=1)
+        with self.assertRaisesRegex(SystemExit, "14 vCPUs"):
+            verify_capacity([self.sku], self.usage, "users", participant_count=7)
+        self.usage[0]["limit"] = "1"
+        with self.assertRaisesRegex(SystemExit, "2 vCPUs"):
+            verify_capacity([self.sku], self.usage, "users", participant_count=1)
+
+    def test_invalid_participant_counts_fail_before_capacity_checks(self):
+        for count in (0, 8, 1.5, True, "1"):
+            with self.subTest(count=count), self.assertRaisesRegex(SystemExit, "Participant count"):
+                verify_capacity([], [], "users", participant_count=count)
+
     def test_non_nvme_sku_is_fatal(self):
         self.sku["capabilities"][2]["value"] = "SCSI"
         with self.assertRaisesRegex(SystemExit, "NVMe controller"):

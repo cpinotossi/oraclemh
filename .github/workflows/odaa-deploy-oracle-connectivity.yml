@@ -2,6 +2,16 @@ name: 05 - Deploy Oracle Connectivity
 
 on:
   workflow_dispatch:
+    inputs:
+      participant_count:
+        type: number
+        default: 1
+        required: true
+  workflow_call:
+    inputs:
+      participant_count:
+        type: number
+        required: true
 
 permissions:
   contents: read
@@ -19,6 +29,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate participant count
+        id: configuration
+        shell: pwsh
+        env:
+          PARTICIPANT_COUNT: ${{ inputs.participant_count }}
+        run: |
+          $count = ./infra/scripts/Get-WorkshopParticipantCount.ps1 -ParticipantCount $env:PARTICIPANT_COUNT
+          "participant_count=$count" >> $env:GITHUB_OUTPUT
       - name: Compile and Check Static Connectivity Configuration
         run: |
           az bicep build-params --file infra/deployments/05-oracle-connectivity.bicepparam \
@@ -37,9 +55,11 @@ jobs:
           tenant-id: '8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5'
           subscription-id: 'aca3d6b0-497a-40cc-bdd0-e8e3ef6d8483'
       - name: Deploy Oracle Connectivity Only
+        env:
+          PARTICIPANT_COUNT: ${{ steps.configuration.outputs.participant_count }}
         run: |
           az deployment sub create --name workshop-05-oracle-connectivity --location francecentral \
             --subscription aca3d6b0-497a-40cc-bdd0-e8e3ef6d8483 \
             --template-file infra/deployments/05-oracle-connectivity.bicep \
-            --parameters @"$RUNNER_TEMP/oracle-connectivity.parameters.json" \
+            --parameters @"$RUNNER_TEMP/oracle-connectivity.parameters.json" participantCount="$PARTICIPANT_COUNT" \
             --output none

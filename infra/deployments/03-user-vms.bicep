@@ -1,6 +1,9 @@
 targetScope = 'subscription'
 
 param location string = 'francecentral'
+@minValue(1)
+@maxValue(7)
+param participantCount int = loadJsonContent('../environments/workshop.json').participantCount
 type ParticipantIdentities = {
   mhuser1: string
   mhuser2: string
@@ -16,7 +19,7 @@ param userObjectIds ParticipantIdentities
 param adminSshPublicKey string
 param vmImageId string = '/subscriptions/aca3d6b0-497a-40cc-bdd0-e8e3ef6d8483/resourceGroups/rg-workshop-images/providers/Microsoft.Compute/galleries/gal_oracle_workshop/images/oracle-workshop-vm/versions/1.1.0'
 
-var participants = [
+var participantRoster = [
   { name: 'mhuser1', privateIp: '10.0.1.4' }
   { name: 'mhuser2', privateIp: '10.0.2.4' }
   { name: 'mhuser3', privateIp: '10.0.3.4' }
@@ -25,6 +28,7 @@ var participants = [
   { name: 'mhuser6', privateIp: '10.0.6.4' }
   { name: 'mhuser7', privateIp: '10.0.7.4' }
 ]
+var participants = take(participantRoster, participantCount)
 
 module clients './modules/client-vm.bicep' = [for participant in participants: {
   name: 'client-${participant.name}'

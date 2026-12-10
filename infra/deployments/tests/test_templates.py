@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 
@@ -45,13 +46,43 @@ class DeploymentTemplatesTests(unittest.TestCase):
                 raise RuntimeError(f"{name} failed to compile:\n{result.stderr}")
             cls.templates[name] = json.loads(result.stdout)
 
-    def test_exactly_seven_participants(self):
+    def test_participant_selection_preserves_the_permanent_roster(self):
         for name in ("03-users", "03-user-vms"):
             with self.subTest(stage=name):
-                participants = self.templates[name]["variables"]["participants"]
+                template = self.templates[name]
+                participants = template["variables"]["participantRoster"]
                 names = [item["name"] if isinstance(item, dict) else item for item in participants]
                 self.assertEqual(names, PARTICIPANTS)
-                self.assertNotIn("userCount", self.templates[name].get("parameters", {}))
+                count = template["parameters"]["participantCount"]
+                self.assertEqual((count["minValue"], count["maxValue"]), (1, 7))
+                self.assertEqual(template["variables"]["participants"],
+                                 "[take(variables('participantRoster'), parameters('participantCount'))]")
+
+    def test_one_and_seven_participants_expand_to_exact_workload_counts(self):
+        for stage, resource_type in (
+            ("03-users", "Microsoft.Resources/resourceGroups"),
+            ("03-user-vms", "Microsoft.Compute/virtualMachines"),
+            ("05-oracle-connectivity", "Microsoft.Network/routeTables/routes"),
+        ):
+            for count in (1, 7):
+                with self.subTest(stage=stage, count=count), tempfile.TemporaryDirectory(dir=ROOT) as directory:
+                    path = Path(directory) / "selection.bicepparam"
+                    source = (ROOT / f"{stage}.bicepparam").read_text()
+                    source = source.replace(f"using './{stage}.bicep'", f"using '../{stage}.bicep'")
+                    path.write_text(source + (f"\nparam participantCount = {count}\n" if count != 1 else ""))
+                    result = subprocess.run(
+                        ["az", "bicep", "snapshot", "--file", str(path), "--mode", "Overwrite",
+                         "--subscription-id", "aca3d6b0-497a-40cc-bdd0-e8e3ef6d8483",
+                         "--tenant-id", "8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5",
+                         "--location", "francecentral"],
+                        capture_output=True, text=True, timeout=120, check=False,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    snapshot = json.loads(path.with_suffix(".snapshot.json").read_text())
+                    self.assertEqual(snapshot["diagnostics"], [])
+                    selected = [resource for resource in snapshot["predictedResources"]
+                                if resource["type"] == resource_type]
+                    self.assertEqual(len(selected), count)
 
     def test_oracle_resources_and_database_writes_share_one_group(self):
         template = self.templates["04-oracle-network"]

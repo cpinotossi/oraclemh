@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 import subprocess
 
 
@@ -24,8 +25,12 @@ def require_nvme_image(image: dict) -> None:
         raise SystemExit("The image definition/source must be x64, Gen2 and explicitly support NVMe")
 
 
-def verify_capacity(skus: list[dict], usage: list[dict], mode: str) -> None:
+def verify_capacity(skus: list[dict], usage: list[dict], mode: str, participant_count: int | None = None) -> None:
     size, count, zone = CONFIGURATIONS[mode]
+    if participant_count is not None:
+        if mode != "users" or type(participant_count) is not int or not 1 <= participant_count <= 7:
+            raise SystemExit("Participant count must be an integer from 1 through 7 in users mode")
+        count = participant_count
     candidates = [sku for sku in skus if sku["name"] == size]
     if len(candidates) != 1:
         raise SystemExit(f"Expected exactly one SKU response for {size}")
@@ -72,7 +77,17 @@ def azure_json(*arguments: str):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=CONFIGURATIONS)
-    mode = parser.parse_args().mode
+    parser.add_argument("--participant-count", type=int, choices=range(1, 8))
+    arguments = parser.parse_args()
+    mode = arguments.mode
+    participant_count = arguments.participant_count
+    if mode == "build" and participant_count is not None:
+        parser.error("--participant-count applies only to users mode")
+    if mode == "users" and participant_count is None:
+        configuration = Path(__file__).resolve().parents[1] / "environments/workshop.json"
+        participant_count = json.loads(configuration.read_text())["participantCount"]
+        if type(participant_count) is not int or not 1 <= participant_count <= 7:
+            parser.error("workshop.json participantCount must be an integer from 1 through 7")
     size = CONFIGURATIONS[mode][0]
     definition = azure_json(
         "sig", "image-definition", "show", "--resource-group", "rg-workshop-images",
@@ -88,6 +103,7 @@ def main() -> None:
         azure_json("vm", "list-skus", "--location", LOCATION, "--resource-type", "virtualMachines", "--size", size, "--all"),
         azure_json("vm", "list-usage", "--location", LOCATION),
         mode,
+        participant_count,
     )
 
 

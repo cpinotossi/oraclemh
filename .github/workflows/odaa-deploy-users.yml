@@ -1,7 +1,17 @@
-name: 03 - Deploy Seven User Networks
+name: 03 - Deploy Participant Networks
 
 on:
   workflow_dispatch:
+    inputs:
+      participant_count:
+        type: number
+        default: 1
+        required: true
+  workflow_call:
+    inputs:
+      participant_count:
+        type: number
+        required: true
 
 permissions:
   contents: read
@@ -23,6 +33,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate participant count
+        id: configuration
+        shell: pwsh
+        env:
+          PARTICIPANT_COUNT: ${{ inputs.participant_count }}
+        run: |
+          $count = ./infra/scripts/Get-WorkshopParticipantCount.ps1 -ParticipantCount $env:PARTICIPANT_COUNT
+          "participant_count=$count" >> $env:GITHUB_OUTPUT
       - name: Compile Static User Configuration
         run: |
           az bicep build-params --file infra/deployments/03-users.bicepparam \
@@ -53,15 +71,16 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.ARM_TENANT_ID }}
           subscription-id: ${{ env.WORKSHOP_SUBSCRIPTION_ID }}
-      - name: Deploy Seven User Networks Only
+      - name: Deploy Selected Participant Networks Only
         env:
           GROUP_ID: ${{ needs.identity.outputs.group_id }}
           USER_OBJECT_IDS: ${{ steps.participants.outputs.user_object_ids }}
+          PARTICIPANT_COUNT: ${{ steps.configuration.outputs.participant_count }}
         run: |
           test -n "$GROUP_ID"
           az deployment sub create --name workshop-03-users --location francecentral \
             --subscription "$WORKSHOP_SUBSCRIPTION_ID" \
             --template-file infra/deployments/03-users.bicep \
             --parameters @"$RUNNER_TEMP/users.parameters.json" \
-              workshopGroupId="$GROUP_ID" userObjectIds="$USER_OBJECT_IDS" \
+              workshopGroupId="$GROUP_ID" userObjectIds="$USER_OBJECT_IDS" participantCount="$PARTICIPANT_COUNT" \
             --output none

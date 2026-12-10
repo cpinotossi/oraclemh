@@ -1,7 +1,17 @@
-name: 03 - Deploy Seven User VMs
+name: 03 - Deploy Participant VMs
 
 on:
   workflow_dispatch:
+    inputs:
+      participant_count:
+        type: number
+        default: 1
+        required: true
+  workflow_call:
+    inputs:
+      participant_count:
+        type: number
+        required: true
 
 permissions:
   contents: read
@@ -23,6 +33,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate participant count
+        id: configuration
+        shell: pwsh
+        env:
+          PARTICIPANT_COUNT: ${{ inputs.participant_count }}
+        run: |
+          $count = ./infra/scripts/Get-WorkshopParticipantCount.ps1 -ParticipantCount $env:PARTICIPANT_COUNT
+          "participant_count=$count" >> $env:GITHUB_OUTPUT
       - name: Compile Static VM Configuration
         run: |
           az bicep build-params --file infra/deployments/03-user-vms.bicepparam \
@@ -62,9 +80,10 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.ARM_TENANT_ID }}
           subscription-id: ${{ env.WORKSHOP_SUBSCRIPTION_ID }}
-      - name: Require Published Image and Seven-VM Quota
+      - name: Require Published Image and Selected Participant Quota
         env:
           IMAGE_ID: ${{ steps.participants.outputs.image_id }}
+          PARTICIPANT_COUNT: ${{ steps.configuration.outputs.participant_count }}
         run: |
           image="$(az sig image-version show --ids "$IMAGE_ID" --expand ReplicationStatus --output json)"
           export IMAGE_RESPONSE="$image"
@@ -79,13 +98,35 @@ jobs:
               raise SystemExit("Image replication to France Central is not complete")
           print("Image version and regional replication checks passed")
           '
-          python3 infra/packer/check_vm_prerequisites.py users
-      - name: Deploy Seven User VMs Only
+          python3 infra/packer/check_vm_prerequisites.py users --participant-count "$PARTICIPANT_COUNT"
+      - name: Deploy Selected Participant VMs Only
         env:
           USER_OBJECT_IDS: ${{ steps.participants.outputs.user_object_ids }}
+          PARTICIPANT_COUNT: ${{ steps.configuration.outputs.participant_count }}
         run: |
           az deployment sub create --name workshop-03-user-vms --location francecentral \
             --subscription "$WORKSHOP_SUBSCRIPTION_ID" \
             --template-file infra/deployments/03-user-vms.bicep \
-            --parameters @"$RUNNER_TEMP/user-vms.parameters.json" userObjectIds="$USER_OBJECT_IDS" \
+            --parameters @"$RUNNER_TEMP/user-vms.parameters.json" userObjectIds="$USER_OBJECT_IDS" participantCount="$PARTICIPANT_COUNT" \
             --output none
+      - name: Start and Verify Selected Participant VMs
+        env:
+          PARTICIPANT_COUNT: ${{ steps.configuration.outputs.participant_count }}
+        run: |
+          ids="$(az deployment sub show --name workshop-03-user-vms \
+            --subscription "$WORKSHOP_SUBSCRIPTION_ID" \
+            --query 'properties.outputs.userVmIds.value[]' --output tsv)"
+          mapfile -t vms <<< "$ids"
+          if [[ "${#vms[@]}" -ne "$PARTICIPANT_COUNT" ]]; then
+            echo "::error::Deployment output does not match the selected participant count"
+            exit 1
+          fi
+          for vm in "${vms[@]}"; do
+            az vm start --ids "$vm" --output none
+            state="$(az vm get-instance-view --ids "$vm" \
+              --query "instanceView.statuses[?starts_with(code, 'PowerState/')].code | [0]" --output tsv)"
+            if [[ "$state" != "PowerState/running" ]]; then
+              echo "::error::Selected VM is not running: $vm ($state)"
+              exit 1
+            fi
+          done

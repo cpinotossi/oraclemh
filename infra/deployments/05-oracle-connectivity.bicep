@@ -1,11 +1,14 @@
 targetScope = 'subscription'
 
 param location string = 'francecentral'
+@minValue(1)
+@maxValue(7)
+param participantCount int = loadJsonContent('../environments/workshop.json').participantCount
 param firewallPrivateIp string
 
 var workshopSubscriptionId = 'aca3d6b0-497a-40cc-bdd0-e8e3ef6d8483'
 var oracleSubscriptionId = '4ce5b5cc-e869-451f-98fc-f50448849ee0'
-var participants = ['mhuser1', 'mhuser2', 'mhuser3', 'mhuser4', 'mhuser5', 'mhuser6', 'mhuser7']
+var participants = take(['mhuser1', 'mhuser2', 'mhuser3', 'mhuser4', 'mhuser5', 'mhuser6', 'mhuser7'], participantCount)
 
 module hubPeering './modules/hub-peering.bicep' = {
   name: 'hub-to-oracle'

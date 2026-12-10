@@ -14,6 +14,35 @@ Keep this checkout in `msftmh/oraclemh` and the independent
 `msftmh/mhhorizondb`. The parent `msftmh` folder is not a Git repository.
 Run each repository's commands from its own checkout.
 
+## Prepare participant environments
+
+Both repositories expose **Prepare workshop** in GitHub Actions with the same
+`participant_count` input, default `1`, allowed values `1` through `7`.
+The shared configuration shape in
+[workshop.json](infra/environments/workshop.json) is:
+
+```json
+{
+  "participantCount": 1
+}
+```
+
+This file supplies local script and Bicep defaults. An explicit Actions input
+takes precedence. Each repository keeps its own configuration and identical
+count-validation script; neither depends on the other checkout.
+
+After publishing the changes and verifying the existing shared infrastructure:
+
+```bash
+gh workflow run bootstrap.yml --repo cpinotossi/oraclemh --ref main -f participant_count=1
+```
+
+This prepares the first `N` permanent slots: `ora01` uses `mhuser1`.
+It does not create, delete or reset Entra users, deploy challenge databases,
+or run the workshop challenges. Reducing the count does not stop or delete
+previously provisioned environments. See the
+[preparation prerequisites](infra/deployments/README.md#prepare-a-selected-participant-count).
+
 ## Workshop overview
 
 Sign in with your assigned `ora01@cptdemo.org` through `ora07@cptdemo.org`
@@ -82,7 +111,7 @@ The hub and all seven client spokes share one workshop subscription. Oracle
 resources use a separate ODAA subscription. The prepared VM
 represents an application or simulated on-premises client. Each participant has
 a separate client VNet. Independent Bicep deployments prepare the hub, spokes
-and shared ODAA VNet. There is no configurable participant count.
+and shared ODAA VNet. Preparation selects the first one to seven permanent slots.
 Network Anchors bridge the delegated Azure subnet and OCI networking.
 
 Spoke custom DNS points to the firewall DNS proxy, which forwards to the hub

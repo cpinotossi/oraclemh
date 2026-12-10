@@ -11,6 +11,9 @@ type ParticipantIdentities = {
 }
 
 param location string = 'francecentral'
+@minValue(1)
+@maxValue(7)
+param participantCount int = loadJsonContent('../environments/workshop.json').participantCount
 param userObjectIds ParticipantIdentities
 @minLength(36)
 @maxLength(36)
@@ -21,7 +24,7 @@ param workshopGroupId string
 param organizerObjectId string
 param firewallPrivateIp string
 
-var participants = [
+var participantRoster = [
   { name: 'mhuser1', cidr: '10.0.1.0/24', privateIp: '10.0.1.4' }
   { name: 'mhuser2', cidr: '10.0.2.0/24', privateIp: '10.0.2.4' }
   { name: 'mhuser3', cidr: '10.0.3.0/24', privateIp: '10.0.3.4' }
@@ -30,6 +33,7 @@ var participants = [
   { name: 'mhuser6', cidr: '10.0.6.0/24', privateIp: '10.0.6.4' }
   { name: 'mhuser7', cidr: '10.0.7.0/24', privateIp: '10.0.7.4' }
 ]
+var participants = take(participantRoster, participantCount)
 var hubVnetId = resourceId(subscription().subscriptionId, 'rg-workshop-hub', 'Microsoft.Network/virtualNetworks', 'vnet-workshop-hub')
 
 module hubAccess './modules/hub-reader.bicep' = {
