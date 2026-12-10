@@ -17,7 +17,7 @@ Run each repository's commands from its own checkout.
 ## Workshop overview
 
 Sign in with your assigned `ora01@cptdemo.org` through `ora07@cptdemo.org`
-account. OracleMH uses `ora-participants`; HorizonDB has separate `hdb`
+account. OracleMH uses group `ora`; HorizonDB has separate `hdb`
 accounts and permissions. Existing resources and GitHub environments keep their
 `mhuser1` through `mhuser7` slot names: `ora02` uses `vm-mhuser2`, for example.
 

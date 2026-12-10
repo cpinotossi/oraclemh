@@ -12,7 +12,7 @@ description: Deploy the Azure workshop before Oracle onboarding, then add Oracle
 | Oracle subscription | `4ce5b5cc-e869-451f-98fc-f50448849ee0` |
 | Region | France Central |
 | Participant accounts | Exactly `ora01@cptdemo.org` through `ora07@cptdemo.org` |
-| Participant group | `ora-participants` |
+| Participant group | `ora` |
 | Infrastructure slots | `mhuser1` through `mhuser7`, mapped to `ora01` through `ora07` |
 | Hub | `10.100.0.0/16` |
 | VM spokes | `10.0.1.0/24` through `10.0.7.0/24` |

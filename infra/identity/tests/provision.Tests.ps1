@@ -60,6 +60,7 @@ function Invoke-RestMethod {
     $data = $Body | ConvertFrom-Json
     if ($path -eq 'groups') {
         if ($global:IdentityTestGroup) { throw 'Duplicate group creation.' }
+        if ($data.displayName -cne $global:IdentityTestPrefix) { throw 'Workshop group name must be the short prefix.' }
         $global:IdentityTestGroup = @{
             id=[guid]::NewGuid().ToString(); description=$data.description
             displayName=$data.displayName; securityEnabled=$data.securityEnabled
@@ -71,7 +72,7 @@ function Invoke-RestMethod {
         if ($global:IdentityTestUsers.ContainsKey($data.userPrincipalName)) { throw 'Duplicate user creation.' }
         $number = [int]($data.mailNickname -replace "^$global:IdentityTestPrefix", '')
         $expectedName = '{0}{1:d2}@cptdemo.org' -f $global:IdentityTestPrefix, $number
-        if ($data.userPrincipalName -ne $expectedName -or
+        if ($data.userPrincipalName -ne $expectedName -or $data.displayName -cne $data.mailNickname -or
             $data.givenName -ne $global:IdentityTestWorkshop -or $data.surname -ne "User $number") {
             throw 'Workshop users must use cptdemo.org and have SCIM-compatible names.'
         }

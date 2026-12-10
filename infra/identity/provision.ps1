@@ -19,7 +19,7 @@ if ($workshop.Prefix -cnotin @('ora', 'hdb') -or
     $workshop.WorkshopName -cne @{ ora = 'OracleMH'; hdb = 'HorizonDB' }[$workshop.Prefix]) {
     throw 'Workshop configuration must identify OracleMH (ora) or HorizonDB (hdb).'
 }
-$groupName = "$($workshop.Prefix)-participants"
+$groupName = $workshop.Prefix
 $groupDescription = "$($workshop.WorkshopName) fixed seven workshop participants; tenant $tenant"
 $participants = [ordered]@{}
 foreach ($number in 1..7) {
@@ -407,7 +407,7 @@ try {
             $entry.password_status = 'creation-unconfirmed'
             Save-Export
             $user = Invoke-Graph POST 'users' @{
-                accountEnabled = $true; displayName = "$($workshop.WorkshopName) User $([int]$key)"
+                accountEnabled = $true; displayName = $username
                 givenName = $workshop.WorkshopName; surname = "User $([int]$key)"
                 mailNickname = $username; userPrincipalName = $upn
                 passwordProfile = @{ password = $password; forceChangePasswordNextSignIn = $true }

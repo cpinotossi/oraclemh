@@ -17,7 +17,7 @@ Complete the [DNS challenge](../verify-odaa-basedb-dns/verify-odaa-basedb-dns.md
 first. Keep your database hostname and private IP ready, along with the
 administrator password saved during database creation.
 
-The synchronized `ora-participants` group has read access to database
+The synchronized `ora` group has read access to database
 and virtual network details in the OCI workshop compartment through
 `mh-workshop-participants-readonly`. Entra signs you in; this OCI policy
 allows you to view the resources. The separate NSG rule-editing permission

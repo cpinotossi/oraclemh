@@ -29,7 +29,7 @@ foreach ($number in 1..7) {
     $upn = '{0}{1:d2}@cptdemo.org' -f $global:ResetPrefix, $number
     $global:ResetUsers[$upn] = @{
         id = $id; userPrincipalName = $upn
-        displayName = "$global:ResetWorkshop User $number"; userType = 'Member'; onPremisesSyncEnabled = $false
+        displayName = '{0}{1:d2}' -f $global:ResetPrefix, $number; userType = 'Member'; onPremisesSyncEnabled = $false
     }
 }
 function Initialize-Methods {
@@ -76,7 +76,7 @@ function Invoke-MgGraphRequest {
         if ($path -eq 'me?$select=id') { return @{ id = $global:ResetActor } }
         if ($path.StartsWith('groups?')) {
             return @{ value = @(@{
-                id = $global:ResetGroup; displayName = "$global:ResetPrefix-participants"
+                id = $global:ResetGroup; displayName = $global:ResetPrefix
                 description = $global:ResetGroupDescription
                 securityEnabled = $true; mailEnabled = $false; isAssignableToRole = $false
             }) }

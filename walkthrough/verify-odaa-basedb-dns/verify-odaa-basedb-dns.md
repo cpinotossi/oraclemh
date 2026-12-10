@@ -102,7 +102,7 @@ basedb2.ocisnetodaadel.ocivnetodaasha.oraclevcn.com
 
 ### Inside the Bastion session
 
-The workshop group `ora-participants` has Reader access to the shared
+The workshop group `ora` has Reader access to the shared
 Bastion resources. Each participant also has **Virtual Machine User Login**
 on their own VM and access to that VM's network resources. You do not need a
 local VM password, an SSH private key or Cloud Shell for this connection.

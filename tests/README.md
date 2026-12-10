@@ -11,7 +11,7 @@ participant to `rg-vm-mhuserN/vm-mhuserN` and a distinct test DB name,
 `basetest01` through `basetest07`. Every database uses `rg-odaa-shared` in the
 fixed ODAA subscription. There is no configurable participant count.
 Sign-in accounts are `ora01@cptdemo.org` through `ora07@cptdemo.org`;
-`ora01` uses slot `mhuser1`, and so on. The `ora-participants` group retains
+`ora01` uses slot `mhuser1`, and so on. The `ora` group retains
 its original object ID. Infrastructure and GitHub environment names are unchanged.
 
 Participant walkthroughs use the separate `workshopDatabaseName` mapping,

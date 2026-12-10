@@ -6,8 +6,9 @@ description: Manage the seven OracleMH accounts and reset their passwords and MF
 ## Workshop-specific identities
 
 OracleMH uses `ora01@cptdemo.org` through `ora07@cptdemo.org` in the
-`ora-participants` group. HorizonDB uses separate `hdb01` through `hdb07`
-accounts and `hdb-participants`. Never add HorizonDB users to the Oracle group.
+`ora` group. Display names are `ora01` through `ora07`, matching account names.
+HorizonDB uses separate `hdb01` through `hdb07` accounts and group `hdb`.
+Never add HorizonDB users to the Oracle group.
 
 [provision.ps1](provision.ps1) and its offline tests are identical standalone
 copies in both repositories. Only [workshop.psd1](workshop.psd1) differs.
@@ -42,7 +43,7 @@ with a separate output file to verify all seven accounts without mutations.
 Run the following blocks in order from the repository root in Bash.
 PowerShell 7.3 or later is required. No `az login` is needed for this reset.
 
-Use your organizer account that owns `ora-participants`.
+Use your organizer account that owns group `ora`.
 Activate **Global Administrator** in PIM for tenant
 `8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5` before starting.
 
@@ -131,7 +132,7 @@ select the `Default` domain, then select
 Sign in with your assigned `oraNN@cptdemo.org` account, such as `ora02@cptdemo.org`.
 
 The OCI Console sign-on policy contains the `Workshop Entra MFA` rule.
-It requires both membership in the synchronized `ora-participants`
+It requires both membership in the synchronized `ora`
 group and authentication by the configured Entra SAML identity provider.
 For matching sign-ins, Entra supplies authentication without an additional
 OCI MFA challenge. Keep Entra Conditional Access MFA enforcement enabled
