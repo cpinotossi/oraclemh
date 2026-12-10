@@ -5,9 +5,21 @@ description: Deploy and connect a private Oracle Base Database with a participan
 
 ![Oracle Database@Azure microhack](media/logo_ODAA_microhack_1900x300.jpg)
 
-[![Test Workshop](https://github.com/cpinotossi/msftmh/actions/workflows/odaa-test-workshop.yml/badge.svg)](https://github.com/cpinotossi/msftmh/actions/workflows/odaa-test-workshop.yml)
+[![Test Workshop](https://github.com/cpinotossi/oraclemh/actions/workflows/odaa-test-workshop.yml/badge.svg)](https://github.com/cpinotossi/oraclemh/actions/workflows/odaa-test-workshop.yml)
+
+## Local repository layout
+
+Keep this checkout in `msftmh/oraclemh` and the independent
+[HorizonDB repository](https://github.com/cpinotossi/mhhorizondb) in
+`msftmh/mhhorizondb`. The parent `msftmh` folder is not a Git repository.
+Run each repository's commands from its own checkout.
 
 ## Workshop overview
+
+Sign in with your assigned `ora01@cptdemo.org` through `ora07@cptdemo.org`
+account. OracleMH uses `ora-participants`; HorizonDB has separate `hdb`
+accounts and permissions. Existing resources and GitHub environments keep their
+`mhuser1` through `mhuser7` slot names: `ora02` uses `vm-mhuser2`, for example.
 
 This introductory microhack gives you hands-on experience with Oracle Base
 Database Service on Oracle Database@Azure (ODAA). You create a single-node
@@ -98,7 +110,7 @@ The native Oracle hostname identifies the DB node; it does not replace the PDB s
 
 > [!WARNING]
 > **User2 is only an example in every guide.** The screenshots use User2.
-> Replace `mhuser2`, `vm-mhuser2`, `rg-vm-mhuser2` and `basedb2` with your own assigned user
+> Replace `ora02`, `vm-mhuser2`, `rg-vm-mhuser2` and `basedb2` with your own assigned user
 > number and resource names. Tenant, subscriptions, shared networking and PDB
 > `WORKSHOP` stay the same.
 

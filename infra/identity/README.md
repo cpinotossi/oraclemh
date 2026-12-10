@@ -1,22 +1,57 @@
 ---
 title: Reset workshop passwords and MFA
-description: Reset the seven workshop accounts and save their temporary passwords in a private local JSON file.
+description: Manage the seven OracleMH accounts and reset their passwords and MFA with a private local export.
 ---
+
+## Workshop-specific identities
+
+OracleMH uses `ora01@cptdemo.org` through `ora07@cptdemo.org` in the
+`ora-participants` group. HorizonDB uses separate `hdb01` through `hdb07`
+accounts and `hdb-participants`. Never add HorizonDB users to the Oracle group.
+
+[provision.ps1](provision.ps1) and its offline tests are identical standalone
+copies in both repositories. Only [workshop.psd1](workshop.psd1) differs.
+There is no shared checkout, module or runtime dependency. Apply future script
+and test fixes to both copies and run both repositories' tests.
+
+The original Oracle users were renamed without replacing their Entra object
+IDs. Existing Azure resource names, GitHub environments and deployment keys
+remain `mhuser1` through `mhuser7`: account `ora01` maps to slot `mhuser1`,
+`ora02` to `mhuser2`, and so on. Do not rename those resources or recreate
+role assignments merely because the sign-in name changed.
+
+## Create or verify accounts
+
+Use an authorized delegated Azure CLI administrator in the fixed tenant.
+The organizer must own an existing workshop group. From the repository root:
+
+```bash
+az login --tenant 8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5
+WORKSHOP_SECRETS="$(git rev-parse --show-toplevel)/.workshop-secrets"
+install -d -m 700 "$WORKSHOP_SECRETS"
+pwsh -NoProfile -File infra/identity/provision.ps1 \
+  -OutputFile "$WORKSHOP_SECRETS/initial_credentials.json"
+```
+
+Existing users' passwords and MFA are not changed. New users receive strong
+temporary passwords and must change them at next sign-in. Use `-ReadOnly`
+with a separate output file to verify all seven accounts without mutations.
 
 ## Reset passwords and MFA before a workshop
 
 Run the following blocks in order from the repository root in Bash.
 PowerShell 7.3 or later is required. No `az login` is needed for this reset.
 
-Use your organizer account that owns `mh-workshop-participants`.
+Use your organizer account that owns `ora-participants`.
 Activate **Global Administrator** in PIM for tenant
 `8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5` before starting.
 
 > [!WARNING]
-> The reset affects all seven accounts, `mhuser1@cptdemo.org` through
-> `mhuser7@cptdemo.org`. It sets new temporary passwords, removes supported
+> The reset affects only the seven OracleMH accounts, `ora01@cptdemo.org` through
+> `ora07@cptdemo.org`. It sets new temporary passwords, removes supported
 > MFA registrations and passkeys, and revokes Entra sessions.
-> Run it before handing accounts to participants.
+> Run it before handing accounts to participants. HorizonDB accounts are
+> not changed.
 
 ## Step 1: Install the authentication module once
 
@@ -93,10 +128,10 @@ administrator passwords.
 Open the [OCI Console for cptdemo](https://cloud.oracle.com/?tenant=cptdemo),
 select the `Default` domain, then select
 `Microsoft Entra ID - CPTDEMO Workshop`.
-Sign in with your assigned `mhuserN@cptdemo.org` account.
+Sign in with your assigned `oraNN@cptdemo.org` account, such as `ora02@cptdemo.org`.
 
 The OCI Console sign-on policy contains the `Workshop Entra MFA` rule.
-It requires both membership in the synchronized `mh-workshop-participants`
+It requires both membership in the synchronized `ora-participants`
 group and authentication by the configured Entra SAML identity provider.
 For matching sign-ins, Entra supplies authentication without an additional
 OCI MFA challenge. Keep Entra Conditional Access MFA enforcement enabled

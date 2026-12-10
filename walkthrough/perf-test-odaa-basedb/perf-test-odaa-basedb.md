@@ -8,7 +8,7 @@ description: Run ociping and connping through portal Bastion and interpret measu
 [Workshop overview](../../README.md)
 
 > [!WARNING]
-> **User2 is only an example.** Replace `mhuser2`, `vm-mhuser2`,
+> **User2 is only an example.** Replace `ora02`, `vm-mhuser2`,
 > `rg-vm-mhuser2` and `basedb2` with your own assigned user
 > number and resource names. Tenant, subscriptions, shared networking and PDB
 > `WORKSHOP` stay the same.
@@ -27,7 +27,7 @@ is needed. This challenge uses only `ociping` and `connping` for measurements.
 ## Step 1: Sign in to the Azure portal
 
 1. Open the [Azure portal](https://portal.azure.com/) in your workshop browser.
-2. Sign in with your assigned account, for example `mhuser2@cptdemo.org`,
+2. Sign in with your assigned account, for example `ora02@cptdemo.org`,
    and complete MFA when prompted.
 
 ## Step 2: Select your VM

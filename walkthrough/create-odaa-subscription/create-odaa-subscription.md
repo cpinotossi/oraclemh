@@ -8,7 +8,7 @@ description: Inspect the organizer-managed Marketplace and OCI linkage without p
 [Workshop overview](../../README.md)
 
 > [!WARNING]
-> **User2 is only an example.** Replace `mhuser2`, `vm-mhuser2`,
+> **User2 is only an example.** Replace `ora02`, `vm-mhuser2`,
 > `rg-vm-mhuser2` and `basedb2` with your own assigned user
 > number and resource names. Tenant, subscriptions, shared networking and PDB
 > `WORKSHOP` stay the same.

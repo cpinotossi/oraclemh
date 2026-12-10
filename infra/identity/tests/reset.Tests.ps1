@@ -1,5 +1,8 @@
 # Offline only: no Azure login or Microsoft Graph request leaves this process.
 $ErrorActionPreference = 'Stop'
+$configuration = Import-PowerShellDataFile (Join-Path $PSScriptRoot '../workshop.psd1')
+$global:ResetPrefix = $configuration.Prefix
+$global:ResetWorkshop = $configuration.WorkshopName
 $global:ResetTenant = '8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5'
 $global:ResetActor = [guid]::NewGuid().ToString()
 $global:ResetToken = 'offline-sdk-token-never-exposed'
@@ -19,11 +22,14 @@ $global:ResetUnconfirmed = $false
 $global:ResetOutput = ''
 $global:ResetCandidate = ''
 $global:ResetGroup = [guid]::NewGuid().ToString()
+$global:ResetExtraMember = $false
+$global:ResetGroupDescription = "$global:ResetWorkshop fixed seven workshop participants; tenant $global:ResetTenant"
 foreach ($number in 1..7) {
     $id = [guid]::NewGuid().ToString()
-    $global:ResetUsers["mhuser$number@cptdemo.org"] = @{
-        id = $id; userPrincipalName = "mhuser$number@cptdemo.org"
-        displayName = "MicroHack User $number"; userType = 'Member'; onPremisesSyncEnabled = $false
+    $upn = '{0}{1:d2}@cptdemo.org' -f $global:ResetPrefix, $number
+    $global:ResetUsers[$upn] = @{
+        id = $id; userPrincipalName = $upn
+        displayName = "$global:ResetWorkshop User $number"; userType = 'Member'; onPremisesSyncEnabled = $false
     }
 }
 function Initialize-Methods {
@@ -60,20 +66,26 @@ function Connect-MgGraph {
 function Get-MgContext { return $global:ResetContext }
 function Invoke-MgGraphRequest {
     param($Method, $Uri, $ContentType, $Body, $OutputType, $ErrorAction)
-    if ($OutputType -ne 'PSObject') { throw 'Graph requests must return PSObject results.' }
     $path = $Uri.Split('/v1.0/')[1]
+    if ($path.EndsWith('/authentication/methods')) {
+        if ($OutputType -ne 'Json') { throw 'Method inventories must preserve empty JSON arrays.' }
+        return ConvertTo-Json -InputObject @{ value = @($global:ResetMethods[$path.Split('/')[1]]) } -Depth 6
+    }
+    if ($OutputType -ne 'PSObject') { throw 'Other Graph requests must return PSObject results.' }
     if ($Method -eq 'GET') {
         if ($path -eq 'me?$select=id') { return @{ id = $global:ResetActor } }
         if ($path.StartsWith('groups?')) {
             return @{ value = @(@{
-                id = $global:ResetGroup; displayName = 'mh-workshop-participants'
-                description = "msftmh fixed seven workshop participants; tenant $global:ResetTenant"
+                id = $global:ResetGroup; displayName = "$global:ResetPrefix-participants"
+                description = $global:ResetGroupDescription
                 securityEnabled = $true; mailEnabled = $false; isAssignableToRole = $false
             }) }
         }
         if ($path.Contains('/owners?')) { return @{ value = @(@{ id = $global:ResetActor }) } }
         if ($path.Contains('/members?')) {
-            return @{ value = @($global:ResetUsers.Values | ForEach-Object { @{ id = $_.id } }) }
+            $members = @($global:ResetUsers.Values | ForEach-Object { @{ id = $_.id } })
+            if ($global:ResetExtraMember) { $members += @{ id = [guid]::NewGuid().ToString() } }
+            return @{ value = $members }
         }
         if ($path.EndsWith('/authentication/methods')) {
             return @{ value = @($global:ResetMethods[$path.Split('/')[1]]) }
@@ -86,7 +98,7 @@ function Invoke-MgGraphRequest {
     $id = $path.Split('/')[1]
     $user = @($global:ResetUsers.Values | Where-Object { $_.id -eq $id })[0]
     if (-not $user) { throw 'Mutation targeted an unrelated user.' }
-    $key = '{0:d2}' -f [int]($user.userPrincipalName -replace '^mhuser(\d+)@.*$', '$1')
+    $key = '{0:d2}' -f [int]($user.userPrincipalName -replace "^$global:ResetPrefix(\d+)@.*$", '$1')
     $saved = [IO.File]::ReadAllText($global:ResetOutput) | ConvertFrom-Json
     if ($Method -eq 'PATCH') {
         $data = $Body | ConvertFrom-Json
@@ -162,10 +174,18 @@ try {
     $global:ResetContext.Scopes = @('User.Read.All', 'Group.Read.All')
     Assert-Rejected { & $target -ResetCredentials -ConfirmReset -OutputFile $global:ResetOutput } 'missing required scopes'
     $global:ResetContext.Scopes = $global:ResetScopes
-    $seventh = $global:ResetUsers['mhuser7@cptdemo.org']
-    $global:ResetUsers.Remove('mhuser7@cptdemo.org')
+    $description = $global:ResetGroupDescription
+    $global:ResetGroupDescription = 'Another workshop security group'
+    Assert-Rejected { & $target -ResetCredentials -ConfirmReset -OutputFile $global:ResetOutput } 'not the marked'
+    $global:ResetGroupDescription = $description
+    $global:ResetExtraMember = $true
+    Assert-Rejected { & $target -ResetCredentials -ConfirmReset -OutputFile $global:ResetOutput } 'unrelated members'
+    $global:ResetExtraMember = $false
+    $seventhUpn = "$($global:ResetPrefix)07@cptdemo.org"
+    $seventh = $global:ResetUsers[$seventhUpn]
+    $global:ResetUsers.Remove($seventhUpn)
     Assert-Rejected { & $target -ResetCredentials -ConfirmReset -OutputFile $global:ResetOutput } 'missing'
-    $global:ResetUsers['mhuser7@cptdemo.org'] = $seventh
+    $global:ResetUsers[$seventhUpn] = $seventh
     $global:ResetMethods[$seventh.id] += @{ id = [guid]::NewGuid().ToString(); '@odata.type' = '#microsoft.graph.unknownMethod' }
     Assert-Rejected { & $target -ResetCredentials -ConfirmReset -OutputFile $global:ResetOutput } 'Unsupported authentication'
     Initialize-Methods
@@ -186,6 +206,14 @@ try {
     $originalExport = [IO.File]::ReadAllText($global:ResetOutput)
     Assert-Rejected { & $target -ResetCredentials -ConfirmReset -OutputFile $global:ResetOutput } 'new OutputFile'
     if ([IO.File]::ReadAllText($global:ResetOutput) -ne $originalExport) { throw 'Existing export changed.' }
+    foreach ($user in $global:ResetUsers.Values) { $global:ResetMethods[$user.id] = @() }
+    $global:ResetOutput = Join-Path $directory 'empty-methods.json'
+    $messages = @(& $target -ResetCredentials -ConfirmReset -OutputFile $global:ResetOutput 6>&1) | Out-String
+    $completed = [IO.File]::ReadAllText($global:ResetOutput) | ConvertFrom-Json
+    if ($completed.status -ne 'completed' -or
+        @($completed.users.PSObject.Properties.Value | Where-Object { $_.mfa_status -ne 'methods-cleared' -or $_.sessions_status -ne 'revoked' }).Count) {
+        throw 'Empty authentication method inventories must complete successfully.'
+    }
     $held = [IO.File]::Open((Join-Path $directory '.identity-reset.lock'), 'Open', 'ReadWrite', 'None')
     try {
         Assert-Rejected { & $target -ResetCredentials -ConfirmReset -OutputFile (Join-Path $directory 'locked.json') } 'being used by another process'

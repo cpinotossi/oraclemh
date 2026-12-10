@@ -1,0 +1,4 @@
+@{
+    Prefix = 'ora'
+    WorkshopName = 'OracleMH'
+}

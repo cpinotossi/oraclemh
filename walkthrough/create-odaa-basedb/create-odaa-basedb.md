@@ -8,19 +8,19 @@ description: Create basedb2 in the Azure portal, from sign-in to starting the de
 [Workshop overview](../../README.md)
 
 > [!WARNING]
-> **User2 is only an example.** Replace `mhuser2`, `vm-mhuser2`,
+> **User2 is only an example.** Replace `ora02`, `vm-mhuser2`,
 > `rg-vm-mhuser2` and `basedb2` with your own assigned user
 > number and resource names. Tenant, subscriptions, shared networking and PDB
 > `WORKSHOP` stay the same.
 
-This example uses participant **User2** (`mhuser2@cptdemo.org`) and creates
+This example uses participant **User2** (`ora02@cptdemo.org`) and creates
 **`basedb2`** using the prepared subscription, permissions and shared networking.
 Creation takes place entirely in the Azure portal.
 
 ## Step 1: Open the Azure portal
 
 1. Open [portal.azure.com](https://portal.azure.com/) in a private browser window.
-2. Sign in as `mhuser2@cptdemo.org` and complete MFA if prompted.
+2. Sign in as `ora02@cptdemo.org` and complete MFA if prompted.
 3. If necessary, use the account menu to switch to directory
    `8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5`.
 4. In the search bar, search for **Oracle AI Database@Azure** and open the service.

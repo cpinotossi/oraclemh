@@ -5,11 +5,14 @@ description: Configure, validate, and safely clean up Oracle Base Database@Azure
 
 ## Base Database@Azure automation
 
-The workshop has exactly seven participants, `mhuser1` through `mhuser7`, with
+The workshop has exactly seven infrastructure slots, `mhuser1` through `mhuser7`, with
 index keys `01` through `07`. The static roster in `workshop_config.json` maps each
 participant to `rg-vm-mhuserN/vm-mhuserN` and a distinct test DB name,
 `basetest01` through `basetest07`. Every database uses `rg-odaa-shared` in the
 fixed ODAA subscription. There is no configurable participant count.
+Sign-in accounts are `ora01@cptdemo.org` through `ora07@cptdemo.org`;
+`ora01` uses slot `mhuser1`, and so on. The `ora-participants` group retains
+its original object ID. Infrastructure and GitHub environment names are unchanged.
 
 Participant walkthroughs use the separate `workshopDatabaseName` mapping,
 `basedb1` through `basedb7`, with owner `participant-mhuserN`. The shared name

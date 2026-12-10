@@ -11,7 +11,9 @@ description: Deploy the Azure workshop before Oracle onboarding, then add Oracle
 | Workshop subscription | `aca3d6b0-497a-40cc-bdd0-e8e3ef6d8483` |
 | Oracle subscription | `4ce5b5cc-e869-451f-98fc-f50448849ee0` |
 | Region | France Central |
-| Participants | Exactly `mhuser1` through `mhuser7` |
+| Participant accounts | Exactly `ora01@cptdemo.org` through `ora07@cptdemo.org` |
+| Participant group | `ora-participants` |
+| Infrastructure slots | `mhuser1` through `mhuser7`, mapped to `ora01` through `ora07` |
 | Hub | `10.100.0.0/16` |
 | VM spokes | `10.0.1.0/24` through `10.0.7.0/24` |
 | Oracle delegated subnet | `192.168.0.0/24` |
@@ -57,8 +59,11 @@ Remove old environment-level
 `AZURE_CLIENT_ID` overrides so the seven test jobs use the same new identity.
 
 The initial trust accepts only
-`repo:cpinotossi/msftmh:ref:refs/heads/main`, issued by
+`repo:cpinotossi@8876980/oraclemh@1065451196:ref:refs/heads/main`, issued by
 `https://token.actions.githubusercontent.com` for `api://AzureADTokenExchange`.
+The repository rename enabled GitHub's immutable OIDC subject format. Keep the
+owner ID `8876980` and repository ID `1065451196` in all eight trust subjects;
+name-only subjects no longer match the tokens issued for this repository.
 Tests use separate `mhuser1` through `mhuser7` GitHub environments for SQL/OCI
 secrets. Before enabling their trusts, configure each environment with custom
 deployment branch policies: exactly branch `main`, no wildcard or tag policy.
@@ -99,7 +104,7 @@ Verify hosted OIDC and the fixed roster with the read-only identity workflow
 before starting an infrastructure deployment:
 
 ```bash
-gh workflow run odaa-provision-identity.yml --repo cpinotossi/msftmh --ref main
+gh workflow run odaa-provision-identity.yml --repo cpinotossi/oraclemh --ref main
 ```
 
 Set `WORKSHOP_HUB_DEPLOYMENT_ID` to the full ARM ID of the successful

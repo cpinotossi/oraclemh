@@ -8,7 +8,7 @@ description: Sign in with your assigned identity and connect to your private VM 
 [Workshop overview](../../README.md)
 
 > [!WARNING]
-> **User2 is only an example.** Replace `mhuser2`, `vm-mhuser2`,
+> **User2 is only an example.** Replace `ora02`, `vm-mhuser2`,
 > `rg-vm-mhuser2` and `basedb2` with your own assigned user
 > number and resource names. Tenant, subscriptions, shared networking and PDB
 > `WORKSHOP` stay the same.
@@ -19,12 +19,14 @@ Bastion host; no local terminal or Azure CLI is needed.
 ## Step 1: Sign in
 
 1. Open the [Azure portal](https://portal.azure.com/) in a private browser window.
-2. Sign in with your assigned account, for example `mhuser2@cptdemo.org`.
+2. Sign in with your assigned account, for example `ora02@cptdemo.org`.
 3. Complete the initial password change and MFA.
 4. In the account menu, verify that you are using directory
    `8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5`.
 
 Do not put passwords, MFA codes or tokens into shell commands or shared output.
+Account `ora02` retains infrastructure slot `mhuser2`. The renamed accounts
+keep their Entra object IDs; VM names and GitHub environments have not changed.
 
 ## Step 2: Inspect both subscriptions
 

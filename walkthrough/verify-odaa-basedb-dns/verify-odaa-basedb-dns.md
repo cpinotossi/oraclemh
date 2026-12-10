@@ -8,7 +8,7 @@ description: Find the database hostname, resolve it with dig through portal Bast
 [Workshop overview](../../README.md)
 
 > [!WARNING]
-> **User2 is only an example.** Replace `mhuser2`, `vm-mhuser2`,
+> **User2 is only an example.** Replace `ora02`, `vm-mhuser2`,
 > `rg-vm-mhuser2` and `basedb2` with your own assigned user
 > number and resource names. Tenant, subscriptions, shared networking and PDB
 > `WORKSHOP` stay the same.
@@ -38,7 +38,7 @@ the database hostname. Do not change the shared resources.
 
 1. Open the [Azure portal](https://portal.azure.com/) in a private browser window.
 2. Sign in with your assigned workshop account, for example
-   `mhuser2@cptdemo.org`, and complete MFA.
+   `ora02@cptdemo.org`, and complete MFA.
 3. In the search bar, search for **Oracle AI Database@Azure** and open the service.
 ![Oracle AI Database@Azure service](media/image.png)
 4. In the left menu, select **Oracle Base Database Service**. In the subscription
@@ -102,7 +102,7 @@ basedb2.ocisnetodaadel.ocivnetodaasha.oraclevcn.com
 
 ### Inside the Bastion session
 
-The workshop group `mh-workshop-participants` has Reader access to the shared
+The workshop group `ora-participants` has Reader access to the shared
 Bastion resources. Each participant also has **Virtual Machine User Login**
 on their own VM and access to that VM's network resources. You do not need a
 local VM password, an SSH private key or Cloud Shell for this connection.

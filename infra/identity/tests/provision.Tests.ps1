@@ -1,5 +1,8 @@
 # Offline only: Azure CLI and every HTTP request are mocked.
 $ErrorActionPreference = 'Stop'
+$configuration = Import-PowerShellDataFile (Join-Path $PSScriptRoot '../workshop.psd1')
+$global:IdentityTestPrefix = $configuration.Prefix
+$global:IdentityTestWorkshop = $configuration.WorkshopName
 $global:IdentityTestTenant = '8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5'
 $global:IdentityTestActor = [guid]::NewGuid().ToString()
 $claims = @{tid=$global:IdentityTestTenant; oid=$global:IdentityTestActor; scp='offline-mock-delegated'} | ConvertTo-Json -Compress
@@ -66,9 +69,10 @@ function Invoke-RestMethod {
     }
     if ($path -eq 'users') {
         if ($global:IdentityTestUsers.ContainsKey($data.userPrincipalName)) { throw 'Duplicate user creation.' }
-        $number = $data.mailNickname -replace '^mhuser', ''
-        if ($data.userPrincipalName -ne "mhuser$number@cptdemo.org" -or
-            $data.givenName -ne 'MicroHack' -or $data.surname -ne "User $number") {
+        $number = [int]($data.mailNickname -replace "^$global:IdentityTestPrefix", '')
+        $expectedName = '{0}{1:d2}@cptdemo.org' -f $global:IdentityTestPrefix, $number
+        if ($data.userPrincipalName -ne $expectedName -or
+            $data.givenName -ne $global:IdentityTestWorkshop -or $data.surname -ne "User $number") {
             throw 'Workshop users must use cptdemo.org and have SCIM-compatible names.'
         }
         $password = $data.passwordProfile.password
@@ -122,6 +126,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot initialize offline Git fixture.' }
     $testTarget = Join-Path $testScripts 'provision.ps1'
     [IO.File]::Copy($target, $testTarget)
+    [IO.File]::Copy((Join-Path $PSScriptRoot '../workshop.psd1'), (Join-Path $testScripts 'workshop.psd1'))
     $ignoreFile = Join-Path $testWorkspace '.gitignore'
     [IO.File]::WriteAllText($ignoreFile, ".workshop-secrets/`n")
     $testOutput = Join-Path $testSecrets 'user_credentials.json'
@@ -166,7 +171,7 @@ try {
     if (-not $rejected -or $global:IdentityTestWrites -ne 15) { throw 'Unowned group must abort before writes.' }
     & $target -ReadOnly -OutputFile (Join-Path $directory 'identities.json') | Out-Null
     if ($global:IdentityTestWrites -ne 15) { throw 'Read-only mode performed a mutation.' }
-    $global:IdentityTestUsers.Remove('mhuser7@cptdemo.org')
+    $global:IdentityTestUsers.Remove("$($global:IdentityTestPrefix)07@cptdemo.org")
     $rejected = $false
     try { & $target -ReadOnly -OutputFile (Join-Path $directory 'incomplete.json') | Out-Null }
     catch { $rejected = $_.Exception.Message -match 'missing' }

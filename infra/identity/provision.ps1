@@ -14,11 +14,17 @@ $DebugPreference = 'SilentlyContinue'
 $PSNativeCommandUseErrorActionPreference = $false
 $tenant = '8fd3e0b6-0302-4084-a31f-1dfc5bbd03f5'
 $domain = 'cptdemo.org'
-$groupName = 'mh-workshop-participants'
-$groupDescription = "msftmh fixed seven workshop participants; tenant $tenant"
-$participants = [ordered]@{
-    '01' = 'mhuser1'; '02' = 'mhuser2'; '03' = 'mhuser3'; '04' = 'mhuser4'
-    '05' = 'mhuser5'; '06' = 'mhuser6'; '07' = 'mhuser7'
+$workshop = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'workshop.psd1')
+if ($workshop.Prefix -cnotin @('ora', 'hdb') -or
+    $workshop.WorkshopName -cne @{ ora = 'OracleMH'; hdb = 'HorizonDB' }[$workshop.Prefix]) {
+    throw 'Workshop configuration must identify OracleMH (ora) or HorizonDB (hdb).'
+}
+$groupName = "$($workshop.Prefix)-participants"
+$groupDescription = "$($workshop.WorkshopName) fixed seven workshop participants; tenant $tenant"
+$participants = [ordered]@{}
+foreach ($number in 1..7) {
+    $key = '{0:d2}' -f $number
+    $participants[$key] = "$($workshop.Prefix)$key"
 }
 if ($ResetCredentials -and ($ReadOnly -or -not $ConfirmReset)) {
     throw 'ResetCredentials requires ConfirmReset and cannot be combined with ReadOnly.'
@@ -110,7 +116,11 @@ function Invoke-Graph {
         $request.Body = $Body | ConvertTo-Json -Depth 8 -Compress
     }
     try {
-        if ($ResetCredentials) { Invoke-MgGraphRequest @request -OutputType PSObject }
+        if ($ResetCredentials -and $Path.EndsWith('/authentication/methods')) {
+            $json = Invoke-MgGraphRequest @request -OutputType Json
+            ConvertFrom-Json -InputObject $json -AsHashtable
+        }
+        elseif ($ResetCredentials) { Invoke-MgGraphRequest @request -OutputType PSObject }
         else { Invoke-RestMethod @request }
     }
     catch {
@@ -397,8 +407,8 @@ try {
             $entry.password_status = 'creation-unconfirmed'
             Save-Export
             $user = Invoke-Graph POST 'users' @{
-                accountEnabled = $true; displayName = "MicroHack User $([int]$key)"
-                givenName = 'MicroHack'; surname = "User $([int]$key)"
+                accountEnabled = $true; displayName = "$($workshop.WorkshopName) User $([int]$key)"
+                givenName = $workshop.WorkshopName; surname = "User $([int]$key)"
                 mailNickname = $username; userPrincipalName = $upn
                 passwordProfile = @{ password = $password; forceChangePasswordNextSignIn = $true }
             }

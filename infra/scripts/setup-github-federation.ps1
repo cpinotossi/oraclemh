@@ -22,7 +22,7 @@ foreach ($subscription in @($workshop, $oracle)) {
 
 if ($EnableParticipantEnvironments) {
     foreach ($name in 1..7 | ForEach-Object { "mhuser$_" }) {
-        $endpoint = "repos/cpinotossi/msftmh/environments/$name"
+        $endpoint = "repos/cpinotossi/oraclemh/environments/$name"
         $raw = & gh api $endpoint
         if ($LASTEXITCODE -ne 0) { throw "Cannot verify GitHub environment $name; no environment trust enabled." }
         $environment = ($raw -join "`n") | ConvertFrom-Json
@@ -64,7 +64,7 @@ if (-not $EnableParticipantEnvironments) {
     foreach ($name in 1..7 | ForEach-Object { "mhuser$_" }) {
         $credential = @($credentials | Where-Object { $_.name -eq "github-$name" })
         if ($credential.Count) {
-            if ($credential.Count -ne 1 -or $credential[0].subject -ne "repo:cpinotossi/msftmh:environment:$name") {
+            if ($credential.Count -ne 1 -or $credential[0].subject -ne "repo:cpinotossi@8876980/oraclemh@1065451196:environment:$name") {
                 throw "Unexpected credential for $name; review manually."
             }
             & az identity federated-credential delete --subscription $workshop `

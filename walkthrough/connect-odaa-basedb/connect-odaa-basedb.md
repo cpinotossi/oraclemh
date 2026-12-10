@@ -8,7 +8,7 @@ description: Open OCI from Azure, retrieve the PDB connection string and connect
 [Workshop overview](../../README.md)
 
 > [!WARNING]
-> **User2 is only an example.** Replace `mhuser2`, `vm-mhuser2`,
+> **User2 is only an example.** Replace `ora02`, `vm-mhuser2`,
 > `rg-vm-mhuser2` and `basedb2` with your own assigned user
 > number and resource names. Tenant, subscriptions, shared networking and PDB
 > `WORKSHOP` stay the same.
@@ -17,7 +17,7 @@ Complete the [DNS challenge](../verify-odaa-basedb-dns/verify-odaa-basedb-dns.md
 first. Keep your database hostname and private IP ready, along with the
 administrator password saved during database creation.
 
-The synchronized `mh-workshop-participants` group has read access to database
+The synchronized `ora-participants` group has read access to database
 and virtual network details in the OCI workshop compartment through
 `mh-workshop-participants-readonly`. Entra signs you in; this OCI policy
 allows you to view the resources. The separate NSG rule-editing permission
@@ -43,7 +43,7 @@ is used in the preceding
 
 6. If asked, enter tenancy `cptdemo` and select identity domain **Default**.
 7. Select **Microsoft Entra ID - CPTDEMO Workshop** and sign in with your
-   assigned account, for example `mhuser2@cptdemo.org`. Complete Entra MFA
+   assigned account, for example `ora02@cptdemo.org`. Complete Entra MFA
    when prompted.
 
 ## Step 2: Verify the database node

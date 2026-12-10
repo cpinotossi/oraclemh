@@ -93,8 +93,8 @@ class DeploymentTemplatesTests(unittest.TestCase):
             if r["type"] == "Microsoft.Resources/deployments" and r["name"] == "github-identity"
         )
         self.assertEqual([s["subject"] for s in identity_template["variables"]["subjects"]], [
-            "repo:cpinotossi/msftmh:ref:refs/heads/main",
-            *[f"repo:cpinotossi/msftmh:environment:{p}" for p in PARTICIPANTS],
+            "repo:cpinotossi@8876980/oraclemh@1065451196:ref:refs/heads/main",
+            *[f"repo:cpinotossi@8876980/oraclemh@1065451196:environment:{p}" for p in PARTICIPANTS],
         ])
 
     def test_phase_a_has_no_oracle_dependency(self):

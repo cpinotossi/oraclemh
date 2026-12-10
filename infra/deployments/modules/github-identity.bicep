@@ -7,14 +7,14 @@ resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' 
 }
 
 var subjects = [
-  { name: 'github-main', subject: 'repo:cpinotossi/msftmh:ref:refs/heads/main' }
-  { name: 'github-mhuser1', subject: 'repo:cpinotossi/msftmh:environment:mhuser1' }
-  { name: 'github-mhuser2', subject: 'repo:cpinotossi/msftmh:environment:mhuser2' }
-  { name: 'github-mhuser3', subject: 'repo:cpinotossi/msftmh:environment:mhuser3' }
-  { name: 'github-mhuser4', subject: 'repo:cpinotossi/msftmh:environment:mhuser4' }
-  { name: 'github-mhuser5', subject: 'repo:cpinotossi/msftmh:environment:mhuser5' }
-  { name: 'github-mhuser6', subject: 'repo:cpinotossi/msftmh:environment:mhuser6' }
-  { name: 'github-mhuser7', subject: 'repo:cpinotossi/msftmh:environment:mhuser7' }
+  { name: 'github-main', subject: 'repo:cpinotossi@8876980/oraclemh@1065451196:ref:refs/heads/main' }
+  { name: 'github-mhuser1', subject: 'repo:cpinotossi@8876980/oraclemh@1065451196:environment:mhuser1' }
+  { name: 'github-mhuser2', subject: 'repo:cpinotossi@8876980/oraclemh@1065451196:environment:mhuser2' }
+  { name: 'github-mhuser3', subject: 'repo:cpinotossi@8876980/oraclemh@1065451196:environment:mhuser3' }
+  { name: 'github-mhuser4', subject: 'repo:cpinotossi@8876980/oraclemh@1065451196:environment:mhuser4' }
+  { name: 'github-mhuser5', subject: 'repo:cpinotossi@8876980/oraclemh@1065451196:environment:mhuser5' }
+  { name: 'github-mhuser6', subject: 'repo:cpinotossi@8876980/oraclemh@1065451196:environment:mhuser6' }
+  { name: 'github-mhuser7', subject: 'repo:cpinotossi@8876980/oraclemh@1065451196:environment:mhuser7' }
 ]
 
 @batchSize(1)

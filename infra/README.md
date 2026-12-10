@@ -6,7 +6,9 @@ description: Prepare the independent Azure deployments, then add Oracle anchors 
 ## Deployment model
 
 The workshop uses Bicep, fixed configuration and exactly seven participants:
-`mhuser1` through `mhuser7`. Each participant has an isolated VM spoke.
+`ora01@cptdemo.org` through `ora07@cptdemo.org` in `ora-participants`.
+Each participant has an isolated VM spoke. Existing infrastructure slot names
+remain `mhuser1` through `mhuser7`; slot `mhuser1` belongs to `ora01`, and so on.
 
 | Subscription | Resources |
 |--------------|-----------|
